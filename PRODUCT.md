@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Static HTML + CSS + vanilla JS, tanpa build step, tanpa backend. Three.js (vendor, lokal) untuk objek 3D hero, Zdog juga masih di-vendor. Deploy: GitHub Pages (https://booiyk.github.io/laundryku/), riwayat juga pernah dipertimbangkan Vercel.
+Static HTML + CSS + vanilla JS, tanpa build step, tanpa backend. Aset visual utama memakai foto lokal dan ilustrasi SVG inline. Deploy: GitHub Pages (https://booiyk.github.io/laundryku/), riwayat juga pernah dipertimbangkan Vercel.
 
 ## Users
 
@@ -48,4 +48,4 @@ Nama: LaundryKu. Bahasa Indonesia, nada santai tapi tidak norak, kalimat pendek.
 
 ## Accessibility & Inclusion
 
-Target WCAG AA untuk teks; navigasi keyboard untuk form, stepper, dan lacak order; hormati `prefers-reduced-motion` (animasi & 3D).
+Target WCAG AA untuk teks; navigasi keyboard untuk form, stepper, dan lacak order; hormati `prefers-reduced-motion`.

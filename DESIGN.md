@@ -1,87 +1,40 @@
-# LaundryKu — DESIGN.md (v8, 2026-11-28)
+# LaundryKu — desain v9
 
-Dunia visual: **Kertas & Peta** — situs laundry delivery yang dibangun seperti dokumen
-kerja yang rapi: kertas putih-hangat, tinta hitam, garis rambut, dan satu peta jalan
-yang menggambar rutenya sendiri.
+## Arah visual
 
-Pin user: **monokrom ketat** (hitam/putih/abu, tanpa warna lain). Dunia v8 ini
-menggantikan "Apple hitam-putih" (v5). Kategori canon (laundry delivery) dikerjakan
-penuh, bukan template SaaS dan bukan dekorasi Apple.
+Situs memakai editorial monokrom dengan nuansa kertas: permukaan gading, tinta arang, serif miring sebagai aksen, garis tipis, dan foto hitam-putih. Komposisi dibuat lebih lapang dan berurutan: kenali layanan, hitung estimasi, lalu kirim order. Tidak ada gradien berwarna, badge angka yang tidak terverifikasi, atau testimoni yang ditampilkan sebagai bukti nyata.
 
-Arah awal: shot Dribbble "Laundry Delivery Website" (Nixtio) — split hero, objek besar
-di kiri, panel peta dengan pin di kanan, tombol pil hitam. Terjemahan monokrom: peta
-jadi peta jalan tinta di atas kertas, bukan peta pastel.
+## Token
 
-## Tokens
-
-| Token | Nilai | Pakai |
+| Token | Nilai | Kegunaan |
 | --- | --- | --- |
-| `--ink` | `#0a0a0a` | teks, pil, garis tebal, band gelap |
-| `--ink-2` | `#2a2a2a` | teks sekunder |
-| `--mute` | `#6b6b6b` | teks kecil, label, catatan (5.3:1 di `--paper`) |
-| `--paper` | `#faf9f6` | latar halaman |
-| `--card` | `#ffffff` | kartu order, input saat fokus |
-| `--fill` | `#f0efec` | input, panel hero kanan |
-| `--line` | `#e4e3df` | hairline antar baris |
-| `--line-2` | `#d3d2cc` | garis kontrol (stepper, tag) |
+| `--ink` | `#171715` | Teks dan bidang gelap |
+| `--ink-soft` | `#3c3b37` | Teks sekunder |
+| `--mute` | `#68665f` | Label dan catatan |
+| `--paper` | `#f5f3ee` | Latar utama |
+| `--white` | `#fffefa` | Kartu dan kontrol |
+| `--wash` | `#ebe9e2` | Bidang lembut |
+| `--line` | `#d9d7cf` | Garis pemisah |
 
-Tipografi: **Inter Tight** self-hosted (`assets/fonts/*.woff2`, variabel 400–700).
-Display 600, tracking −0.035em; label uppercase 12px; angka `tabular-nums`.
+Tipografi utama Inter Tight self-hosted. Georgia dipakai hanya sebagai kontras editorial pada kata miring. Tombol dan form punya fokus keyboard yang jelas, dan kontrol stepper berukuran nyaman untuk sentuhan.
 
-## Struktur
+## Struktur halaman
 
-- **Header** — sticky, kertas 92% + blur, hairline muncul saat scroll; wordmark +
-  glyph gelembung SVG, nav (Layanan/Galeri/Lacak/FAQ), pil hitam "Order sekarang".
-- **Hero** — bingkai dua kolom di dalam border + radius 26px, tinggi
-  `clamp(600px, 82vh, 780px)`:
-  - Kiri: lede, objek mesin cuci **Zdog** monokrom (drag-rotate) sebagai fokus,
-    H1 3.75rem, subteks, baris bukti "Minimal 3 kg · 6 jam · gratis < 3 km".
-  - Kanan: panel `--fill`, isi **band peta** (rasio 960×340, ±235px tinggi) di atas
-    **kartu order** selebar panel. Peta: blok abu, jalan diagonal, label wilayah
-    (KESAMBI, KEJAKSAN, LEMAHWUNGKUK, HARJAMUKTI), pin rumah → outlet → rumah.
-  - Kartu order: layanan + berat, tambahan satuan (stepper 2×2), nama / antar-jemput /
-    alamat, total besar di baris sendiri, pil hitam full-width, catatan pembayaran.
-- **Layanan & harga** — dua kolom daftar harga (per kilo / per satuan), hairline, baris
-  pertama bergaris tinta; harga rata kanan `tabular-nums`; tag "paling laris".
-- **Cara pesan** — 3 langkah, garis tinta di atas tiap kolom, nomor kecil.
-- **Galeri** — 3 foto 4:5 `grayscale(1)`, caption nama + keterangan.
-- **Lacak** — band tinta penuh: input kode uppercase, timeline 4 langkah, panel hasil.
-- **Tentang + testimoni** — dua kolom; testimoni kutipan dengan garis kiri.
-- **FAQ** — `details/summary`, hairline, tanda + berputar saat buka.
-- **CTA** — band tinta, H2 + pil kertas.
-- **Footer** — 3 kolom (alamat/jam, kontak, halaman) + baris legal catatan demo.
+- Header sticky dengan navigasi dan tautan menuju kalkulator.
+- Hero editorial dengan ringkasan minimum berat, express, dan radius antar-jemput; foto handuk sebagai visual hasil layanan.
+- Form kalkulator: layanan kiloan, berat, stepper tambahan, nama, pilihan antar-jemput, alamat, estimasi, dan kelanjutan ke WhatsApp.
+- Daftar harga per kilo dan satuan.
+- Tiga langkah pemesanan, galeri foto, dan pelacakan order demo.
+- FAQ, ajakan order, footer operasional demo, dan tombol WhatsApp mengambang.
 
-## Gerak
+## Gerak dan aksesibilitas
 
-Satu momen yang dikarang: **rute peta menggambar dirinya** (`stroke-dashoffset` dari
-`getTotalLength()`), pin muncul berurutan 0.2s / 1.4s / 2.5s. Tidak ada entrance
-seragam per section. Semua mati total di `prefers-reduced-motion`.
+Gerak hanya berupa transisi kecil pada tombol dan FAQ; semua fungsi tetap dapat digunakan tanpa animasi. Pembaruan pelacakan diumumkan sebagai status, hasil input ditampilkan sebagai teks, dan semua kontrol dapat digunakan dengan keyboard.
 
-## Aturan
+## Catatan data
 
-- Monokrom ketat: tak ada hue di luar abu netral; foto dikunci `grayscale(1)`.
-- Tanpa eyebrow di atas heading, tanpa marquee. Gelembung Three.js dihapus v8 bersama
-  `three.core.js` / `three.module.js`; hanya Zdog yang tersisa (297KB).
-- Ikon digambar sebagai SVG (glyph gelembung, pin, rumah, mesin cuci), bukan emoji.
-- Objek 3D memakai palet tinta: bodi `#f2f1ed`, panel `#0a0a0a`, tombol `#6b6b6b`.
-- Fokus keyboard `:focus-visible` ring 2px tinta offset 3px; ada skip link ke form;
-  stepper punya `aria-label` dan nilai `aria-live`.
-- Cache-busting `?v=X.Y` untuk CSS/JS — naikkan tiap aset berubah (pelajaran v4.2:
-  HTML baru + CSS/JS lama dari cache = tampilan campur, bukan deploy gagal). Setelah
-  push, Pages butuh 1–3 menit propagasi; verifikasi isi, bukan status 200.
+Harga, alamat, jam, nomor WhatsApp, radius layanan, kebijakan, foto, dan kode pelacakan di halaman merupakan konten demo. Jangan memperlakukannya sebagai klaim operasional aktual.
 
-## Catatan detektor (v8, `impeccable detect --changed`)
+## Cache aset
 
-- `overused-font` ×3: model menghitung deklarasi `font-family`, termasuk dua blok
-  `@font-face`. Satu keluarga self-hosted bukan pelanggaran; false positive.
-- `cramped-padding` ×5 pada `.band`, `.track`, `.quotes`: model statis membaca CSS
-  tanpa menghitung padding. Terukur di DOM: `.band` padding 112px atas/bawah,
-  `.track` 104px, `.quotes` padding-left 30px dan 4px atas/bawah.
-- Temuan nyata sudah diperbaiki: kontras placeholder 4.49:1 → `#605e59` (≥4.5),
-  label 10.88px → 12px, tag 9.92px → 12px, placeholder lacak → `#9c988e`.
-
-## Riwayat
-
-v3 "Porthole & Foam" (teal, Bricolage) → v4 Apple hitam-putih → v5 A+C (hero dramatis,
-Zdog besar, tile promo) → v5.1 header sembunyi → **v8 Kertas & Peta** (bingkai hero dua
-kolom, peta rute, daftar harga menu, font self-hosted, three.js dibuang).
+Nilai query `?v=` pada CSS dan kedua berkas JavaScript di `index.html` harus dinaikkan setelah masing-masing aset berubah untuk mencegah campuran versi cache.
