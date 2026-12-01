@@ -159,7 +159,7 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
 .total-panel > div { min-width: 0; flex: 1 1 180px; }
 .total-label { color: var(--mute); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .total-panel p { margin: 5px 0 0; color: var(--ink-soft); font-size: 12px; }
-.total-panel strong { white-space: nowrap; font-size: clamp(21px, 3vw, 29px); font-weight: 550; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.total-panel strong { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: clamp(21px, 3vw, 29px); font-weight: 550; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .submit-button { width: 100%; margin-top: 17px; }
 .form-note { margin: 11px 0 0; color: var(--mute); text-align: center; font-size: 10px; }
 
@@ -282,6 +282,7 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
 .wa-fab:hover { transform: translateY(-3px); background: #33322f; }
 .wa-fab svg { width: 23px; height: 23px; }
 .wa-fab[hidden] { display: none; }
+@media (max-height: 500px) { .wa-fab { display: none; } }
 
 @media (max-width: 980px) {
   :root { --gutter: clamp(20px, 4vw, 42px); }

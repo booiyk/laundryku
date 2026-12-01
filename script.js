@@ -16,7 +16,10 @@ const nameError = document.getElementById("name-error");
 const addressError = document.getElementById("address-error");
 const orderError = document.getElementById("order-error");
 const servicePrice = document.getElementById("service-price");
+const orderForm = document.getElementById("order-form");
+const orderSubmit = orderForm.querySelector(".submit-button");
 let weightIssue = "";
+let orderSubmissionPending = false;
 
 function readWeight() {
   const raw = weightInput.value.trim();
@@ -106,7 +109,10 @@ function refreshOrder(reportInvalid = false) {
 }
 
 serviceSelect.addEventListener("input", () => refreshOrder());
+serviceSelect.addEventListener("change", () => refreshOrder());
 weightInput.addEventListener("input", () => refreshOrder());
+weightInput.addEventListener("change", () => refreshOrder());
+weightInput.addEventListener("blur", () => refreshOrder());
 [
   [nameInput, nameError],
   [addressInput, addressError],
@@ -132,8 +138,9 @@ document.querySelectorAll(".step-btn").forEach((button) => {
 });
 getOrderTotal();
 
-document.getElementById("order-form").addEventListener("submit", (event) => {
+orderForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (orderSubmissionPending) return;
   clearError(nameError, nameInput);
   clearError(addressError, addressInput);
   clearError(weightError, weightInput);
@@ -141,18 +148,18 @@ document.getElementById("order-form").addEventListener("submit", (event) => {
 
   const order = refreshOrder(true);
   if (!order) {
-    weightInput.focus();
+    focusInvalidField(weightInput, weightError);
     return;
   }
 
   if (!nameInput.value.trim()) {
     showError(nameError, "Isi nama agar operator tahu pesanan ini dari siapa.", nameInput);
-    nameInput.focus();
+    focusInvalidField(nameInput, nameError);
     return;
   }
   if (nameInput.value.length > nameInput.maxLength) {
     showError(nameError, "Nama maksimal 100 karakter.", nameInput);
-    nameInput.focus();
+    focusInvalidField(nameInput, nameError);
     return;
   }
 
@@ -160,12 +167,12 @@ document.getElementById("order-form").addEventListener("submit", (event) => {
   const address = addressInput.value.trim();
   if (pickup === "jemput" && !address) {
     showError(addressError, "Isi alamat dan patokan untuk penjemputan.", addressInput);
-    addressInput.focus();
+    focusInvalidField(addressInput, addressError);
     return;
   }
   if (pickup === "jemput" && addressInput.value.length > addressInput.maxLength) {
     showError(addressError, "Alamat maksimal 500 karakter. Ringkas alamat dan patokannya.", addressInput);
-    addressInput.focus();
+    focusInvalidField(addressInput, addressError);
     return;
   }
 
@@ -185,11 +192,18 @@ document.getElementById("order-form").addEventListener("submit", (event) => {
   if (url.length > 6000) {
     showError(orderError, "Pesan terlalu panjang. Ringkas nama atau alamat sebelum melanjutkan.");
     orderError.focus();
+    orderError.scrollIntoView({ block: "center", inline: "nearest" });
     return;
   }
+  orderSubmissionPending = true;
+  orderSubmit.disabled = true;
   const whatsappWindow = window.open(url, "_blank");
   if (whatsappWindow) whatsappWindow.opener = null;
   else window.location.assign(url);
+  window.setTimeout(() => {
+    orderSubmissionPending = false;
+    orderSubmit.disabled = false;
+  }, 1200);
 });
 
 const DEMO_ORDERS = {
@@ -270,21 +284,77 @@ function syncHeaderHeight() {
   document.documentElement.style.setProperty("--header-height", siteHeader.getBoundingClientRect().height + "px");
 }
 syncHeaderHeight();
-if ("ResizeObserver" in window) new ResizeObserver(syncHeaderHeight).observe(siteHeader);
+if (typeof window.ResizeObserver === "function") new ResizeObserver(syncHeaderHeight).observe(siteHeader);
 else window.addEventListener("resize", syncHeaderHeight);
 
 // Tombol mengambang tidak boleh menutupi input atau kontrol form.
-if ("IntersectionObserver" in window) {
+if (typeof window.IntersectionObserver === "function") {
   const whatsappButton = document.querySelector(".wa-fab");
   const visibleCards = new Set();
+  function updateWhatsappButton() {
+    const hiddenByLayout = visibleCards.size > 0 || window.innerHeight <= 500;
+    whatsappButton.hidden = hiddenByLayout;
+    if (hiddenByLayout) return;
+    // Measure the visible button; display:none otherwise produces an empty rectangle.
+    const active = document.activeElement;
+    const fabRect = whatsappButton.getBoundingClientRect();
+    const activeRect = active && active !== document.body && active !== whatsappButton
+      ? active.getBoundingClientRect()
+      : null;
+    const focusOverlaps = activeRect && fabRect.width && fabRect.height
+      && activeRect.left < fabRect.right && activeRect.right > fabRect.left
+      && activeRect.top < fabRect.bottom && activeRect.bottom > fabRect.top;
+    whatsappButton.hidden = Boolean(focusOverlaps);
+  }
   const formObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) visibleCards.add(entry.target);
       else visibleCards.delete(entry.target);
     });
-    whatsappButton.hidden = visibleCards.size > 0;
+    updateWhatsappButton();
   });
   document.querySelectorAll(".order-card, .tracking-card, .site-footer").forEach((card) => formObserver.observe(card));
+  document.addEventListener("focusin", () => window.requestAnimationFrame(updateWhatsappButton));
+  document.addEventListener("focusout", () => window.requestAnimationFrame(updateWhatsappButton));
+  window.addEventListener("resize", updateWhatsappButton);
+} else {
+  // Older browsers still get every form control unobstructed.
+  document.querySelector(".wa-fab").hidden = true;
+}
+
+function syncRestoredOrderState() {
+  syncAddressField();
+  document.querySelectorAll(".addon-row").forEach((row) => {
+    const qty = Number(row.dataset.qty || 0);
+    row.querySelector('[data-step="-1"]').disabled = qty === 0;
+    row.querySelector('[data-step="1"]').disabled = qty === 9;
+  });
+  refreshOrder();
+}
+
+// Browsers may restore native form values after the initial script has run.
+window.addEventListener("pageshow", () => {
+  window.setTimeout(syncRestoredOrderState, 0);
+  window.requestAnimationFrame(() => window.requestAnimationFrame(syncRestoredOrderState));
+});
+orderForm.addEventListener("reset", () => {
+  window.setTimeout(() => {
+    document.querySelectorAll(".addon-row").forEach((row) => {
+      row.dataset.qty = "0";
+      row.querySelector(".step-qty").textContent = "0";
+    });
+    clearError(nameError, nameInput);
+    clearError(addressError, addressInput);
+    clearError(weightError, weightInput);
+    clearError(orderError);
+    syncRestoredOrderState();
+  }, 0);
+});
+
+function focusInvalidField(input, error) {
+  input.focus({ preventScroll: true });
+  input.scrollIntoView({ block: "center", inline: "nearest" });
+  error.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 // Form baru aktif setelah seluruh handler siap; tanpa JS tidak ada data masuk URL.
