@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://booiyk.github.io/laundryku/assets/gallery/towels.jpg">
   <title>LaundryKu — Laundry kiloan di Cirebon</title>
   <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=9.1">
+  <link rel="stylesheet" href="style.css?v=9.2">
 </head>
 <body>
   <a class="skip-link" href="#order">Langsung ke form order</a>
@@ -50,8 +50,8 @@
         <p class="micro-note">*Harga dan layanan ini contoh untuk demo.</p>
       </div>
 
-      <div class="hero-art" aria-label="Gambaran proses antar-jemput LaundryKu">
-        <div class="art-topline"><span>01 / 03</span><span>CUCI · RAPi · KEMBALI</span></div>
+      <div class="hero-art">
+        <div class="art-topline"><span>HASIL LAYANAN</span><span>CUCI · RAPI · KEMBALI</span></div>
         <div class="washer-stage">
           <img class="washer-photo" src="assets/gallery/towels.jpg" alt="Tumpukan handuk putih terlipat rapi sebagai contoh hasil cucian" width="1920" height="1280" fetchpriority="high" decoding="async">
           <div class="stage-label"><span class="stage-dot" aria-hidden="true"></span> Contoh hasil lipatan</div>
@@ -85,11 +85,11 @@
               </div>
               <div class="field">
                 <label for="f-weight">Berat <span>(kg)</span></label>
-                <input type="number" id="f-weight" name="weight" min="3" step="0.5" value="5" inputmode="decimal" aria-describedby="weight-help">
+                <input type="number" id="f-weight" name="weight" min="0.5" step="0.5" value="5" inputmode="decimal" required aria-describedby="weight-help weight-error">
               </div>
             </div>
-            <p class="field-error" id="weight-error" hidden></p>
-            <p class="sr-only" id="weight-help">Minimal 3 kilogram. Kelipatan setengah kilogram.</p>
+            <p class="field-error" id="weight-error" role="alert" hidden></p>
+            <p class="weight-help" id="weight-help">Isi berat dalam kelipatan 0,5 kg. Tagihan minimum 3 kg.</p>
 
             <fieldset class="addons">
               <legend>Tambahan satuan <span>opsional</span></legend>
@@ -114,11 +114,10 @@
             </fieldset>
 
             <div class="form-grid form-grid-contact">
-              <div class="field"><label for="f-name">Nama</label><input type="text" id="f-name" name="name" placeholder="Nama kamu" autocomplete="name" required></div>
+              <div class="field"><label for="f-name">Nama</label><input type="text" id="f-name" name="name" placeholder="Nama kamu" autocomplete="name" required aria-describedby="name-error"><p class="field-error" id="name-error" role="alert" hidden></p></div>
               <div class="field"><label for="f-pickup">Pengantaran</label><select id="f-pickup" name="pickup"><option value="jemput">Jemput ke alamat</option><option value="antar">Saya antar ke outlet</option></select></div>
-              <div class="field address-field" id="address-field"><label for="f-address">Alamat penjemputan</label><input type="text" id="f-address" name="address" placeholder="Jalan, nomor, patokan" autocomplete="street-address"></div>
+              <div class="field address-field" id="address-field"><label for="f-address">Alamat penjemputan</label><input type="text" id="f-address" name="address" placeholder="Jalan, nomor, patokan" autocomplete="street-address" aria-describedby="address-error"><p class="field-error" id="address-error" role="alert" hidden></p></div>
             </div>
-            <p class="field-error" id="form-error" role="alert" hidden></p>
 
             <div class="total-panel" aria-live="polite" aria-atomic="true">
               <div><span class="total-label">Estimasi total</span><p id="total-detail">Cuci + Setrika × 5 kg</p></div>
@@ -179,12 +178,12 @@
       <div class="wrap tracking-layout">
         <div class="tracking-copy"><p class="eyebrow">Status cucian</p><h2 id="tracking-title">Sudah sampai<br>tahap <em>mana?</em></h2><p>Masukkan kode order untuk melihat contoh status pelacakan.</p><div class="demo-codes"><span>KODE DEMO</span><button type="button" class="code-chip" data-code="LDR-1001">LDR-1001</button><button type="button" class="code-chip" data-code="LDR-1002">LDR-1002</button><button type="button" class="code-chip" data-code="LDR-1003">LDR-1003</button></div></div>
         <div class="tracking-card">
-          <form id="track-form" class="track-form">
+          <form id="track-form" class="track-form" novalidate>
             <label for="track-code">Kode order</label>
-            <div class="track-input-row"><input type="text" id="track-code" name="code" placeholder="Contoh: LDR-1001" autocomplete="off" autocapitalize="characters" required><button class="button button-paper" type="submit">Lacak <span aria-hidden="true">→</span></button></div>
+            <div class="track-input-row"><input type="text" id="track-code" name="code" placeholder="Contoh: LDR-1001" autocomplete="off" autocapitalize="characters" maxlength="32" required aria-describedby="track-error"><button class="button button-dark" type="submit">Lacak <span aria-hidden="true">→</span></button></div>
             <p class="track-error" id="track-error" role="alert" hidden></p>
           </form>
-          <div id="track-result" class="track-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+          <div id="track-result" class="track-result" role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="tracking-empty" id="tracking-empty"><span class="empty-line" aria-hidden="true"></span><p>Hasil status order akan muncul di sini.</p></div>
         </div>
       </div>
@@ -219,6 +218,6 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 3.7A11.5 11.5 0 0 0 2.2 17.5L.7 23.2l5.9-1.5a11.5 11.5 0 0 0 5.5 1.4h.1a11.5 11.5 0 0 0 8.1-19.4ZM12.2 21a9.5 9.5 0 0 1-4.8-1.3l-.4-.2-3.5.9.9-3.4-.2-.4a9.5 9.5 0 1 1 8 4.4Zm5.2-7.1c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-.3-.2-1.2-.4-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.3s1 2.7 1.1 2.9c.1.2 2 3.1 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.6-.4Z" fill="currentColor"/></svg>
   </a>
 
-  <script src="script.js?v=9.0"></script>
+  <script src="script.js?v=9.2"></script>
 </body>
 </html>
